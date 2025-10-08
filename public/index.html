@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Domain Verifier</title>
+    <style>
+      :root {
+        --background-color: #121212;
+        --text-color: #e0e0e0;
+        --primary-color: #03dac6;
+        --input-bg: #2c2c2c;
+        --card-bg: #1e1e1e;
+        --border-color: #333;
+        --valid-color: #4caf50;
+        --invalid-color: #f44336;
+        --error-color: #ff9800;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        background-color: var(--background-color);
+        color: var(--text-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      .container {
+        width: 100%;
+        max-width: 500px;
+        background-color: var(--card-bg);
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--border-color);
+      }
+      h1 {
+        text-align: center;
+        color: var(--primary-color);
+        margin-bottom: 25px;
+      }
+      .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      #domainInput {
+        flex-grow: 1;
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        background-color: var(--input-bg);
+        color: var(--text-color);
+        font-size: 16px;
+      }
+      #domainInput:focus {
+        outline: none;
+        border-color: var(--primary-color);
+      }
+      #verifyBtn {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 4px;
+        background-color: var(--primary-color);
+        color: #000;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+      #verifyBtn:hover {
+        background-color: #018786;
+      }
+      #result {
+        padding: 20px;
+        border-radius: 4px;
+        background-color: var(--input-bg);
+        min-height: 50px;
+        word-wrap: break-word;
+        line-height: 1.6;
+      }
+      .valid {
+        border-left: 5px solid var(--valid-color);
+      }
+      .invalid {
+        border-left: 5px solid var(--invalid-color);
+      }
+      .error {
+        border-left: 5px solid var(--error-color);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Domain Verifier</h1>
+      <div class="input-group">
+        <input type="text" id="domainInput" placeholder="e.g., google.com" />
+        <button id="verifyBtn" type="button">Verify</button>
+      </div>
+      <div id="result">Enter a domain and click Verify to see the result.</div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const domainInput = document.getElementById("domainInput");
+        const verifyBtn = document.getElementById("verifyBtn");
+        const resultDiv = document.getElementById("result");
+
+        const verifyDomain = () => {
+          const domain = domainInput.value.trim();
+          if (!domain) {
+            resultDiv.className = "error";
+            resultDiv.textContent = "Please enter a domain name.";
+            return;
+          }
+
+          resultDiv.className = "";
+          resultDiv.textContent = "Verifying...";
+
+          const fetchUrl = `/verify?domain=${encodeURIComponent(domain)}`;
+
+          fetch(fetchUrl)
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+              }
+              return response.json();
+            })
+            .then((data) => {
+              resultDiv.className = "";
+              if (data.status === "valid") {
+                resultDiv.classList.add("valid");
+                resultDiv.innerHTML = `<strong>Domain:</strong> ${data.domain}<br>
+                                                 <strong>Status:</strong> ${data.status}<br>
+                                                 <strong>IP Address:</strong> ${data.ip_address}<br>
+                                                 <strong>Family:</strong> ${data.ip_family}`;
+              } else {
+                resultDiv.classList.add("invalid");
+                resultDiv.innerHTML = `<strong>Domain:</strong> ${data.domain}<br>
+                                                 <strong>Status:</strong> ${data.status}<br>
+                                                 <strong>Message:</strong> ${data.message}`;
+              }
+            })
+            .catch((error) => {
+              console.error("Fetch Error:", error);
+              resultDiv.className = "error";
+              resultDiv.textContent = `An error occurred: ${error.message}. Check the console for more details.`;
+            });
+        };
+
+        // Attach the event listener for the button click
+        verifyBtn.addEventListener("click", verifyDomain);
+
+        // Re-enable the event listener for the 'Enter' key
+        domainInput.addEventListener("keyup", (event) => {
+          if (event.key === "Enter") {
+            verifyDomain();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "watch": ["app.js"],
+  "ext": "js,json",
+  "legacyWatch": true,
+  "pollingInterval": 500,
+  "delay": 2000
+}

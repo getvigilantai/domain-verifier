@@ -1,0 +1,14 @@
+version: '3.8'
+services:
+  domain-verify-api:
+    build: .
+    container_name: domain-verify-api
+    ports:
+      - "8080:8080"
+    volumes:
+      - /volume1/docker/domain-verify-api:/usr/src/app
+      - /usr/src/app/node_modules
+    # THIS IS THE NEW SECTION
+    environment:
+      - PORT=8080
+    restart: unless-stopped
